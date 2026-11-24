@@ -186,28 +186,42 @@ async function buildAvCotizacionPdfDoc(
     y += 6
   }
 
-  autoTable(doc, {
-    startY: y,
-    head: [['Código', 'Concepto', 'Cant.', 'Valor']],
-    body: cotizacion.items.map((item) => [
+  const tableBody = cotizacion.items.map((item) => {
+    const unidades =
+      item.unidades != null && Number.isFinite(item.unidades) && item.unidades > 0
+        ? item.unidades
+        : 1
+    const valorTotal = Number.isFinite(item.valor) ? item.valor : 0
+    const valorUnitario =
+      item.costoUnitario != null && Number.isFinite(item.costoUnitario) && item.costoUnitario > 0
+        ? item.costoUnitario
+        : valorTotal / unidades
+    return [
       item.referencia || '—',
       item.concepto,
-      item.unidades != null ? String(item.unidades) : '1',
-      formatCop(item.valor),
-    ]),
-    foot: [['', '', 'Subtotal', formatCop(cotizacion.subtotal)]],
+      String(unidades),
+      formatCop(valorUnitario),
+      formatCop(valorTotal),
+    ]
+  })
+
+  autoTable(doc, {
+    startY: y,
+    head: [['Código', 'Concepto', 'Cant.', 'V. unitario', 'V. total']],
+    body: tableBody,
+    foot: [['', '', '', 'Subtotal', formatCop(cotizacion.subtotal)]],
     theme: 'plain',
     headStyles: {
       fillColor: GENIO.blue,
       textColor: GENIO.white,
       fontStyle: 'bold',
-      fontSize: 10,
-      cellPadding: 8,
+      fontSize: 9,
+      cellPadding: 7,
     },
     bodyStyles: {
       textColor: GENIO.ink,
-      fontSize: 10,
-      cellPadding: 7,
+      fontSize: 9,
+      cellPadding: 6,
       lineColor: GENIO.line,
       lineWidth: 0.4,
     },
@@ -218,14 +232,15 @@ async function buildAvCotizacionPdfDoc(
       fillColor: GENIO.orange,
       textColor: GENIO.white,
       fontStyle: 'bold',
-      fontSize: 11,
-      cellPadding: 8,
+      fontSize: 10,
+      cellPadding: 7,
     },
     columnStyles: {
-      0: { cellWidth: 52 },
+      0: { cellWidth: 48 },
       1: { cellWidth: 'auto' },
-      2: { cellWidth: 42, halign: 'center' },
-      3: { cellWidth: 100, halign: 'right' },
+      2: { cellWidth: 36, halign: 'center' },
+      3: { cellWidth: 82, halign: 'right' },
+      4: { cellWidth: 82, halign: 'right', fontStyle: 'bold' },
     },
     margin: { left: marginX, right: marginX },
     tableLineColor: GENIO.line,
@@ -235,25 +250,50 @@ async function buildAvCotizacionPdfDoc(
   const finalY =
     (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 40
 
-  let cursor = finalY + 28
+  let cursor = finalY + 24
+  const anotaciones = (cotizacion.resumen || '—').trim() || '—'
+  const anotacionesFontSize = 12
+  const anotacionesLineH = 17
+  const anotacionesPadX = 14
+  const anotacionesPadY = 14
+  const anotacionesInnerW = pageW - marginX * 2 - anotacionesPadX * 2
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(anotacionesFontSize)
+  const resumenLines = doc.splitTextToSize(anotaciones, anotacionesInnerW) as string[]
+  const titleH = 22
+  const boxH = titleH + anotacionesPadY + resumenLines.length * anotacionesLineH + 8
+
+  // Si no cabe en la página, saltar a la siguiente
+  if (cursor + boxH > pageH - 50) {
+    doc.addPage()
+    cursor = 48
+  }
+
+  doc.setFillColor(...GENIO.wash)
+  doc.setDrawColor(...GENIO.blue)
+  doc.setLineWidth(1.2)
+  doc.roundedRect(marginX, cursor, pageW - marginX * 2, boxH, 8, 8, 'FD')
+  doc.setFillColor(...GENIO.orange)
+  doc.rect(marginX, cursor, 4.5, boxH, 'F')
+
   if (iconBlue) {
-    doc.addImage(iconBlue, 'PNG', marginX, cursor - 8, 26, 13)
+    doc.addImage(iconBlue, 'PNG', marginX + 12, cursor + 8, 26, 13)
   } else {
     doc.setFillColor(...GENIO.blue)
-    doc.circle(marginX + 4, cursor - 3, 3.5, 'F')
+    doc.circle(marginX + 18, cursor + 14, 3.5, 'F')
   }
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11)
+  doc.setFontSize(13)
   doc.setTextColor(...GENIO.blue)
-  doc.text('Resumen', marginX + 32, cursor)
-  cursor += 16
+  doc.text('Anotaciones', marginX + 44, cursor + 18)
 
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10)
+  doc.setFontSize(anotacionesFontSize)
   doc.setTextColor(...GENIO.ink)
-  const resumenLines = doc.splitTextToSize(cotizacion.resumen || '—', pageW - marginX * 2)
-  doc.text(resumenLines, marginX, cursor)
-  cursor += resumenLines.length * 13 + 18
+  doc.text(resumenLines, marginX + anotacionesPadX, cursor + titleH + anotacionesPadY, {
+    lineHeightFactor: 1.35,
+  })
+  cursor += boxH + 18
 
   // Caja cierre marca
   if (cursor < pageH - 90) {
