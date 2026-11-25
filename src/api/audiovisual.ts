@@ -2325,3 +2325,103 @@ export async function assignAvVentaParticion(
     body: JSON.stringify({ asignaciones }),
   })
 }
+
+export type AvMetodoPago = {
+  id: string
+  banco: string
+  tipoCuenta: string
+  numero: string
+  titular: string
+  documento: string
+  activo: boolean
+  instrucciones?: string | null
+}
+
+export type AvCuentaCobro = {
+  id: string
+  numero: string | null
+  cotizacionId: string | null
+  cotizacionNumero: string | null
+  clienteId: string | null
+  clienteNombre: string | null
+  clienteDocumento: string | null
+  clienteCorreo: string | null
+  clienteTelefono: string | null
+  clienteDireccion: string | null
+  clienteCiudad: string | null
+  concepto: string | null
+  fecha: string | null
+  fechaVencimiento: string | null
+  items: AvCotizacionItem[]
+  subtotal: number
+  total: number
+  metodosPago: AvMetodoPago[]
+  notas: string | null
+  empresaSnapshot: AvEmpresaGenio | null
+  creadoEn: string | null
+  actualizadoEn: string | null
+  createdBy: string | null
+  createdByNombre: string | null
+}
+
+export async function listAvMetodosPago(token: string): Promise<AvMetodoPago[]> {
+  const data = await apiFetch<{ metodosPago: AvMetodoPago[] }>(
+    '/api/audiovisual/ventas/metodos-pago',
+    token,
+  )
+  return data.metodosPago
+}
+
+export async function saveAvMetodosPago(
+  token: string,
+  metodosPago: AvMetodoPago[],
+): Promise<AvMetodoPago[]> {
+  const data = await apiFetch<{ metodosPago: AvMetodoPago[] }>(
+    '/api/audiovisual/ventas/metodos-pago',
+    token,
+    {
+      method: 'PUT',
+      body: JSON.stringify({ metodosPago }),
+    },
+  )
+  return data.metodosPago
+}
+
+export async function listAvCuentasCobro(token: string): Promise<AvCuentaCobro[]> {
+  const data = await apiFetch<{ cuentasCobro: AvCuentaCobro[] }>(
+    '/api/audiovisual/ventas/cuentas-cobro',
+    token,
+  )
+  return data.cuentasCobro
+}
+
+export async function createAvCuentaCobro(
+  token: string,
+  payload: {
+    cotizacionId: string
+    numero?: string
+    concepto?: string
+    fecha?: string
+    fechaVencimiento?: string
+    metodosPago?: AvMetodoPago[]
+    notas?: string
+    clienteDireccion?: string
+    clienteCiudad?: string
+  },
+): Promise<AvCuentaCobro> {
+  const data = await apiFetch<{ cuentaCobro: AvCuentaCobro }>(
+    '/api/audiovisual/ventas/cuentas-cobro',
+    token,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+  )
+  return data.cuentaCobro
+}
+
+export async function deleteAvCuentaCobro(token: string, id: string): Promise<void> {
+  await apiFetch(`/api/audiovisual/ventas/cuentas-cobro/${encodeURIComponent(id)}`, token, {
+    method: 'DELETE',
+  })
+}

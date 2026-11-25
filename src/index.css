@@ -10623,6 +10623,354 @@ a.btn-secondary {
   margin-bottom: 1rem;
 }
 
+.av-ventas-subtabs {
+  margin-bottom: 1.15rem;
+}
+
+.av-badge-count {
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(0, 3, 255, 0.08);
+  color: var(--blue-700);
+}
+
+.av-metodos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.av-metodo-card {
+  padding: 1.1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(209, 213, 219, 0.9);
+  display: grid;
+  gap: 0.75rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.av-metodo-card.is-active {
+  border-color: rgba(4, 89, 255, 0.35);
+  box-shadow: 0 2px 8px rgba(0, 3, 255, 0.04);
+}
+
+.av-metodo-card.is-inactive {
+  opacity: 0.75;
+  border-style: dashed;
+}
+
+.av-metodo-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.av-metodo-title {
+  margin: 0;
+  font-family: Outfit, 'DM Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--blue-950);
+}
+
+.av-metodo-badge-type {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray-600);
+  margin-top: 0.15rem;
+}
+
+.av-status-pill {
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+}
+
+.av-status-pill.is-on {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.av-status-pill.is-off {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.av-metodo-body {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.av-metodo-numero-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.av-metodo-numero-label {
+  font-size: 0.78rem;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.av-metodo-numero-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.02rem;
+  color: var(--blue-900);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.av-metodo-detail {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--gray-600);
+}
+
+.av-metodo-detail span {
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.av-metodo-instructions {
+  margin: 0.25rem 0 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(0, 3, 255, 0.035);
+  font-size: 0.78rem;
+  color: var(--blue-900);
+  font-style: italic;
+}
+
+.av-metodo-card-footer {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.av-quick-templates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.av-chip-mini {
+  border: 1px solid rgba(18, 50, 92, 0.15);
+  background: #fff;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--blue-900);
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.av-chip-mini:hover {
+  border-color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.av-metodos-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.av-badge-simple {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(0, 3, 255, 0.06);
+  color: var(--blue-900);
+}
+
+.av-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.av-btn-action {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  min-height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.av-btn-danger {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.av-btn-danger:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+.av-modal-cuenta {
+  max-width: 680px;
+}
+
+.av-cuenta-preview-card {
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: rgba(0, 3, 255, 0.035);
+  border: 1px solid rgba(0, 3, 255, 0.12);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.av-cuenta-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.av-cuenta-preview-header h4 {
+  margin: 0.1rem 0;
+  font-family: Outfit, sans-serif;
+  font-size: 1.05rem;
+  color: var(--blue-950);
+}
+
+.av-cuenta-preview-total {
+  text-align: right;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.av-cuenta-preview-total-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  font-weight: 600;
+}
+
+.av-cuenta-preview-total strong {
+  font-size: 1.2rem;
+  color: #ff6a00;
+  font-family: Outfit, sans-serif;
+}
+
+.av-cuenta-preview-total-letras {
+  font-size: 0.7rem;
+  color: var(--gray-600);
+  max-width: 220px;
+  line-height: 1.25;
+}
+
+.av-cuenta-items-list ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+}
+
+.av-cuenta-items-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+}
+
+.av-metodos-checkbox-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.6rem;
+}
+
+.av-metodo-check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.av-metodo-check-card.is-selected {
+  border-color: var(--blue-600);
+  background: rgba(0, 3, 255, 0.03);
+}
+
+.av-metodo-check-card input[type="checkbox"] {
+  margin-top: 0.2rem;
+}
+
+.av-metodo-check-content {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.82rem;
+}
+
+.av-metodo-check-content strong {
+  color: var(--blue-950);
+  font-size: 0.85rem;
+}
+
+.av-metodo-check-content span {
+  font-family: monospace;
+  color: var(--gray-700);
+  font-weight: 600;
+}
+
+.av-metodo-check-content small {
+  color: var(--gray-500);
+  font-size: 0.75rem;
+}
+
+.av-empty-notice {
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 106, 0, 0.06);
+  border: 1px dashed rgba(255, 106, 0, 0.3);
+  text-align: center;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.av-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  cursor: pointer;
+}
+
 .av-cliente-crm-intereses-meta {
   display: grid;
   gap: 0.25rem;
