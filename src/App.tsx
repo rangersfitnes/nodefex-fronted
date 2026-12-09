@@ -14,6 +14,7 @@ import { RegistroAdmin } from './admin/RegistroAdmin'
 import { VelixPublic } from './velix/VelixPublic'
 import { SistecontactPublic } from './sistecontact/SistecontactPublic'
 import { FexmenuPublic } from './fexmenu/FexmenuPublic'
+import { PagosPublic } from './pagos/PagosPublic'
 
 export default function App() {
   return (
@@ -26,6 +27,8 @@ export default function App() {
         <Route path="/Sistecontact" element={<Navigate to="/sistecontact" replace />} />
         <Route path="/fexmenu" element={<FexmenuPublic />} />
         <Route path="/Fexmenu" element={<Navigate to="/fexmenu" replace />} />
+        <Route path="/pagos" element={<PagosPublic />} />
+        <Route path="/Pagos" element={<Navigate to="/pagos" replace />} />
         <Route path="/registroadmin" element={<RegistroAdmin />} />
         <Route path="/RegistroAdmin" element={<Navigate to="/registroadmin" replace />} />
         <Route path="/admin" element={<Login />} />

@@ -23,6 +23,7 @@ import { useAuth } from '../contexts/AuthContext'
 import {
   AlertCircle,
   Banknote,
+  CreditCard,
   Download,
   FileText,
   LoaderCircle,
@@ -34,6 +35,7 @@ import {
   X,
 } from '../icons'
 import { downloadAvCuentaCobroPdf, numeroEnLetrasCop } from './avCuentaCobroPdf'
+import { AvReferenciasPagoPanel } from './AvReferenciasPagoPanel'
 
 function formatFecha(iso: string | null): string {
   if (!iso) return '—'
@@ -79,7 +81,7 @@ function metodoPagoVentaLabel(
   return fallback || '—'
 }
 
-type VentasSubtab = 'ventas' | 'cuentas_cobro' | 'metodos_pago'
+type VentasSubtab = 'ventas' | 'cuentas_cobro' | 'metodos_pago' | 'referencias_pago'
 
 export function AvVentasPanel({ readOnly = false }: { readOnly?: boolean }) {
   const { user, administrador } = useAuth()
@@ -590,6 +592,16 @@ export function AvVentasPanel({ readOnly = false }: { readOnly?: boolean }) {
             {metodosPago.filter((m) => m.activo).length}
           </span>
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subtab === 'referencias_pago'}
+          className={subtab === 'referencias_pago' ? 'is-active' : undefined}
+          onClick={() => setSubtab('referencias_pago')}
+        >
+          <CreditCard size={16} strokeWidth={2} aria-hidden />
+          Referencias Wompi
+        </button>
       </div>
 
       {/* SUBPESTAÑA 1: REGISTRO DE VENTAS */}
@@ -904,6 +916,9 @@ export function AvVentasPanel({ readOnly = false }: { readOnly?: boolean }) {
           ) : null}
         </>
       ) : null}
+
+      {/* SUBPESTAÑA 4: REFERENCIAS DE PAGO WOMPI */}
+      {subtab === 'referencias_pago' ? <AvReferenciasPagoPanel readOnly={readOnly} /> : null}
 
       {/* SUBPESTAÑA 3: MÉTODOS DE PAGO */}
       {subtab === 'metodos_pago' ? (
