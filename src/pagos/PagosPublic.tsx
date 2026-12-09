@@ -12,15 +12,24 @@ import {
 import {
   AlertCircle,
   ArrowRight,
+  BadgeCheck,
   Check,
   Copy,
   CreditCard,
   Hexagon,
   LoaderCircle,
+  Lock,
   Search,
+  Shield,
 } from '../icons'
+import {
+  canUseFunctionalCookies,
+  getCookie,
+  setOptionalCookie,
+} from '../utils/cookies'
 
 const PENDING_KEY = 'nodefex_pagos_pending_ref'
+const PREF_REF_COOKIE = 'nodefex_pref_ref'
 
 function normalizeCodigoInput(raw: string): string {
   return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -32,14 +41,20 @@ function writePending(codigo: string) {
   } catch {
     /* ignore */
   }
+  setOptionalCookie(PREF_REF_COOKIE, codigo, { days: 7 })
 }
 
 function readPending(): string | null {
   try {
-    return sessionStorage.getItem(PENDING_KEY)
+    const fromSession = sessionStorage.getItem(PENDING_KEY)
+    if (fromSession) return fromSession
   } catch {
-    return null
+    /* ignore */
   }
+  if (canUseFunctionalCookies()) {
+    return getCookie(PREF_REF_COOKIE)
+  }
+  return null
 }
 
 function clearPending() {
@@ -76,6 +91,7 @@ export function PagosPublic() {
 
   const [codigoInput, setCodigoInput] = useState(() => normalizeCodigoInput(refFromUrl))
   const [email, setEmail] = useState('')
+  const [dataAuth, setDataAuth] = useState(false)
   const [referencia, setReferencia] = useState<PagosPublicReferencia | null>(null)
   const [constancia, setConstancia] = useState<AvReferenciaPagoConstancia | null>(null)
   const [loading, setLoading] = useState(false)
@@ -92,7 +108,7 @@ export function PagosPublic() {
     const c = constancia
     const r = referencia
     const lines = [
-      'CONSTANCIA DE PAGO — EL GENIO / NODEFEX',
+      'CONSTANCIA DE PAGO — NODEFEX TECHNOLOGY',
       `Referencia: ${c?.referenciaPago || r?.codigo || '—'}`,
       `Transacción Wompi: ${c?.transaccionWompi || r?.wompiTransactionId || '—'}`,
       `Concepto: ${c?.concepto || r?.concepto || '—'}`,
@@ -167,7 +183,6 @@ export function PagosPublic() {
         await confirmReturn(initial, txFromUrl || undefined)
       }
     })()
-    // Solo al montar / cambiar query
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refFromUrl, txFromUrl])
 
@@ -179,6 +194,10 @@ export function PagosPublic() {
   async function handlePay(event: FormEvent) {
     event.preventDefault()
     if (!referencia || paying) return
+    if (!dataAuth) {
+      setError('Debes autorizar el tratamiento de datos personales para continuar con el pago.')
+      return
+    }
     setPaying(true)
     setError('')
     setStatusMessage('')
@@ -192,9 +211,7 @@ export function PagosPublic() {
         setReferencia(result.referencia)
         setConstancia(result.constancia || result.referencia.constancia)
         clearPending()
-        setStatusMessage(
-          result.mensaje || 'Pago registrado. Aquí tienes tu constancia.',
-        )
+        setStatusMessage(result.mensaje || 'Pago registrado. Aquí tienes tu constancia.')
         return
       }
 
@@ -203,7 +220,7 @@ export function PagosPublic() {
       }
 
       writePending(result.checkout.reference)
-      setStatusMessage('Redirigiendo a Wompi para completar el pago...')
+      setStatusMessage('Conexión segura con Wompi. Completa el pago en la pasarela.')
       openWompiWebCheckout({
         ...result.checkout,
         customerEmail: email.trim() || result.checkout.customerEmail,
@@ -228,37 +245,67 @@ export function PagosPublic() {
 
   return (
     <div className="pagos-public-page">
+      <div className="pagos-public-bg" aria-hidden />
+
       <header className="pagos-public-header">
         <Link to="/" className="pagos-public-brand">
-          <span className="login-mark" aria-hidden>
+          <span className="pagos-public-mark" aria-hidden>
             <Hexagon size={22} strokeWidth={2.25} />
           </span>
           <span>
             <strong>Nodefex</strong>
-            <small>Pagos El Genio</small>
+            <small>Portal de pagos seguro</small>
           </span>
         </Link>
-        <a className="btn-secondary" href="https://www.nodefex.com" rel="noreferrer">
-          Ir al sitio
-          <ArrowRight size={16} strokeWidth={2} aria-hidden />
-        </a>
+        <div className="pagos-public-header-meta">
+          <span className="pagos-secure-chip">
+            <Lock size={13} strokeWidth={2.25} aria-hidden />
+            Conexión segura
+          </span>
+          <Link className="btn-secondary pagos-header-link" to="/">
+            Sitio Nodefex
+            <ArrowRight size={15} strokeWidth={2} aria-hidden />
+          </Link>
+        </div>
       </header>
 
       <main className="pagos-public-main">
         <section className="pagos-public-hero">
-          <p className="dashboard-eyebrow">
-            <CreditCard size={14} strokeWidth={2} aria-hidden />
-            Portal de pagos
+          <p className="pagos-kicker">
+            <Shield size={14} strokeWidth={2.25} aria-hidden />
+            Pagos protegidos con Wompi
           </p>
           <h1>Paga con tu referencia</h1>
-          <p>
-            Ingresa el código que te compartió El Genio, revisa el concepto y el valor, y completa
-            el pago seguro con Wompi. Al finalizar verás tu constancia con la referencia del pago
-            exitoso.
+          <p className="pagos-hero-lead">
+            Consulta el concepto y el valor, autoriza el tratamiento de tus datos y completa el
+            pago en la pasarela certificada. Al finalizar recibirás una constancia con la
+            referencia del pago exitoso.
           </p>
+          <ul className="pagos-trust-row" aria-label="Garantías de seguridad">
+            <li>
+              <BadgeCheck size={16} strokeWidth={2} aria-hidden />
+              Pasarela Wompi
+            </li>
+            <li>
+              <Lock size={16} strokeWidth={2} aria-hidden />
+              Datos cifrados en tránsito
+            </li>
+            <li>
+              <Shield size={16} strokeWidth={2} aria-hidden />
+              Constancia verificable
+            </li>
+          </ul>
         </section>
 
         <section className="pagos-public-card" aria-label="Consultar referencia">
+          <div className="pagos-card-head">
+            <div>
+              <h2>Consultar referencia</h2>
+              <p>Ingresa el código que te compartió Nodefex / El Genio.</p>
+            </div>
+            <CreditCard size={22} strokeWidth={1.75} aria-hidden className="pagos-card-icon" />
+          </div>
+
           <form className="pagos-lookup-form" onSubmit={(e) => void handleLookup(e)}>
             <label className="login-field" htmlFor="pagos-ref">
               Referencia de pago
@@ -303,7 +350,7 @@ export function PagosPublic() {
               <div className="pagos-ref-detail-head">
                 <div>
                   <p className="dashboard-eyebrow">Referencia</p>
-                  <h2>{referencia.codigo}</h2>
+                  <h3 className="pagos-ref-code">{referencia.codigo}</h3>
                 </div>
                 <span className={`pagos-estado-pill is-${referencia.estado}`}>
                   {estadoLabel(referencia.estado)}
@@ -340,39 +387,68 @@ export function PagosPublic() {
                       disabled={paying}
                     />
                   </label>
-                  <button type="submit" className="btn-primary" disabled={paying}>
-                    {paying ? (
-                      <>
+
+                  <label className="pagos-data-auth">
+                    <input
+                      type="checkbox"
+                      checked={dataAuth}
+                      onChange={(e) => setDataAuth(e.target.checked)}
+                      disabled={paying}
+                      required
+                    />
+                    <span>
+                      Autorizo a <strong>Nodefex Technology</strong> el tratamiento de mis datos
+                      personales (incluido el correo, si lo indico) para procesar este pago,
+                      emitir constancia y soporte asociado, de acuerdo con la{' '}
+                      <Link to="/#legal">política de privacidad</Link> y la Ley 1581 de 2012.
+                    </span>
+                  </label>
+
+                  <div className="pagos-pay-actions">
+                    <button
+                      type="submit"
+                      className="btn-primary"
+                      disabled={paying || !dataAuth}
+                    >
+                      {paying ? (
+                        <>
+                          <LoaderCircle className="spin" size={16} strokeWidth={2} aria-hidden />
+                          Abriendo Wompi...
+                        </>
+                      ) : (
+                        <>
+                          <Lock size={16} strokeWidth={2} aria-hidden />
+                          Pagar de forma segura
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      disabled={confirming}
+                      onClick={() => void confirmReturn(referencia.codigo)}
+                    >
+                      {confirming ? (
                         <LoaderCircle className="spin" size={16} strokeWidth={2} aria-hidden />
-                        Abriendo Wompi...
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard size={16} strokeWidth={2} aria-hidden />
-                        Pagar con Wompi
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    disabled={confirming}
-                    onClick={() => void confirmReturn(referencia.codigo)}
-                  >
-                    {confirming ? (
-                      <LoaderCircle className="spin" size={16} strokeWidth={2} aria-hidden />
-                    ) : (
-                      <Check size={16} strokeWidth={2} aria-hidden />
-                    )}
-                    Ya pagué — confirmar
-                  </button>
+                      ) : (
+                        <Check size={16} strokeWidth={2} aria-hidden />
+                      )}
+                      Ya pagué — confirmar
+                    </button>
+                  </div>
                 </form>
               ) : null}
 
               {isPaid && (constancia || referencia.constancia) ? (
                 <div className="pagos-constancia" role="status">
                   <div className="pagos-constancia-head">
-                    <h3>Constancia de pago exitoso</h3>
+                    <div>
+                      <p className="pagos-constancia-badge">
+                        <BadgeCheck size={14} strokeWidth={2} aria-hidden />
+                        Pago aprobado
+                      </p>
+                      <h3>Constancia de pago exitoso</h3>
+                    </div>
                     <button
                       type="button"
                       className="btn-secondary"
@@ -424,6 +500,17 @@ export function PagosPublic() {
             </div>
           ) : null}
         </section>
+
+        <footer className="pagos-public-footer">
+          <p>
+            Los pagos son procesados por <strong>Wompi</strong>. Nodefex no almacena datos de
+            tarjetas. Al continuar aceptas el tratamiento de datos descrito en nuestra{' '}
+            <Link to="/#legal">política de privacidad</Link>.
+          </p>
+          <p className="pagos-public-footer-copy">
+            © {new Date().getFullYear()} Nodefex Technology · Colombia
+          </p>
+        </footer>
       </main>
     </div>
   )

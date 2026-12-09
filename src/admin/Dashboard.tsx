@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { formatCop } from '../api/administradores'
 import {
   AlertCircle,
+  CreditCard,
   Globe,
   Hexagon,
   LayoutDashboard,
@@ -299,6 +300,29 @@ export function Dashboard() {
             <section className="proyectos-section" aria-label="Gestión de Nodefex">
               <p className="dashboard-eyebrow">Gestión</p>
               <div className="proyectos-grid">
+                <article
+                  className="proyecto-card proyecto-card-clickable"
+                  onClick={() => navigate('/admin/referencias-pago')}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      navigate('/admin/referencias-pago')
+                    }
+                  }}
+                  role="link"
+                  tabIndex={0}
+                >
+                  <div className="proyecto-card-top">
+                    <div className="proyecto-card-icon" aria-hidden>
+                      <CreditCard size={20} strokeWidth={1.75} />
+                    </div>
+                  </div>
+                  <h2>Referencias de pago</h2>
+                  <p>
+                    Crea referencias con concepto y valor para que clientes paguen en
+                    nodefex.com/pagos con Wompi.
+                  </p>
+                </article>
                 <article
                   className="proyecto-card proyecto-card-clickable"
                   onClick={() => navigate('/admin/administradores')}

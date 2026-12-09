@@ -180,13 +180,13 @@ export function AvReferenciasPagoPanel({ readOnly = false }: { readOnly?: boolea
     <div className="av-referencias-pago">
       <div className="av-ingresos-toolbar">
         <div>
-          <h3>Referencias de pago (Wompi)</h3>
+          <h3>Tus referencias</h3>
           <p className="section-note">
-            Crea una referencia con concepto y valor. Compártela con el cliente para que pague en{' '}
+            Cada referencia genera un código y un enlace para{' '}
             <a href={`${SITE_URL}/pagos`} target="_blank" rel="noreferrer">
               nodefex.com/pagos
             </a>
-            . Al aprobarse el pago, el cliente recibe constancia con la referencia exitosa.
+            . Al aprobarse el pago en Wompi, el cliente recibe constancia.
           </p>
         </div>
         <div className="av-ingresos-toolbar-actions">

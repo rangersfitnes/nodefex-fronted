@@ -10,15 +10,18 @@ import { Administradores } from './admin/Administradores'
 import { AdministradorDetail } from './admin/AdministradorDetail'
 import { SitioContactoPage } from './admin/SitioContacto'
 import { SitioWebPage } from './admin/SitioWeb'
+import { ReferenciasPagoPage } from './admin/ReferenciasPagoPage'
 import { RegistroAdmin } from './admin/RegistroAdmin'
 import { VelixPublic } from './velix/VelixPublic'
 import { SistecontactPublic } from './sistecontact/SistecontactPublic'
 import { FexmenuPublic } from './fexmenu/FexmenuPublic'
 import { PagosPublic } from './pagos/PagosPublic'
+import { CookieConsent } from './components/CookieConsent'
 
 export default function App() {
   return (
     <AuthProvider>
+      <CookieConsent privacyHref="/#legal" />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/velix" element={<VelixPublic />} />
@@ -41,6 +44,7 @@ export default function App() {
             <Route path="/admin/administradores/:uid" element={<AdministradorDetail />} />
             <Route path="/admin/sitio-contacto" element={<SitioContactoPage />} />
             <Route path="/admin/sitio-web" element={<SitioWebPage />} />
+            <Route path="/admin/referencias-pago" element={<ReferenciasPagoPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
