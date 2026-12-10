@@ -4,6 +4,7 @@ import {
   createAvReferenciaPago,
   deleteAvReferenciaPago,
   listAvReferenciasPago,
+  syncAvReferenciaPago,
   updateAvReferenciaPago,
   type AvReferenciaPago,
 } from '../api/pagos'
@@ -43,6 +44,7 @@ export function AvReferenciasPagoPanel({ readOnly = false }: { readOnly?: boolea
   const [error, setError] = useState('')
   const [refreshTick, setRefreshTick] = useState(0)
   const [deletingId, setDeletingId] = useState('')
+  const [syncingId, setSyncingId] = useState('')
   const [copiedId, setCopiedId] = useState('')
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -173,6 +175,30 @@ export function AvReferenciasPagoPanel({ readOnly = false }: { readOnly?: boolea
       setError(err instanceof Error ? err.message : 'No se pudo eliminar')
     } finally {
       setDeletingId('')
+    }
+  }
+
+  async function handleSync(ref: AvReferenciaPago) {
+    if (!user || syncingId) return
+    setSyncingId(ref.id)
+    setError('')
+    try {
+      const token = await user.getIdToken()
+      const result = await syncAvReferenciaPago(token, ref.id)
+      setReferencias((current) =>
+        current.map((item) => (item.id === ref.id ? result.referencia : item)),
+      )
+      if (!result.synced && result.referencia.estado !== 'pagado') {
+        setError(
+          result.reason === 'wompi_not_found'
+            ? `Aún no hay un pago APPROVED en Wompi para ${ref.codigo}.`
+            : `No se actualizó ${ref.codigo}${result.reason ? ` (${result.reason})` : ''}.`,
+        )
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo sincronizar con Wompi')
+    } finally {
+      setSyncingId('')
     }
   }
 
@@ -307,6 +333,22 @@ export function AvReferenciasPagoPanel({ readOnly = false }: { readOnly?: boolea
                       >
                         <ExternalLink size={14} strokeWidth={2} aria-hidden />
                       </a>
+                      {ref.estado === 'pendiente' ? (
+                        <button
+                          type="button"
+                          className="btn-secondary av-btn-action"
+                          disabled={syncingId === ref.id}
+                          onClick={() => void handleSync(ref)}
+                          title="Consultar Wompi y actualizar estado"
+                        >
+                          {syncingId === ref.id ? (
+                            <LoaderCircle className="spin" size={14} strokeWidth={2} aria-hidden />
+                          ) : (
+                            <RefreshCw size={14} strokeWidth={2} aria-hidden />
+                          )}
+                          Sync
+                        </button>
+                      ) : null}
                       {!readOnly && ref.estado === 'pendiente' ? (
                         <button
                           type="button"

@@ -175,12 +175,51 @@ export function PagosPublic() {
 
   useEffect(() => {
     const initial = normalizeCodigoInput(refFromUrl || readPending() || '')
-    if (!initial) return
-    setCodigoInput(initial)
+    const txId = txFromUrl.trim()
+
     void (async () => {
+      // Wompi a veces redirige solo con ?id= (sin ref). Confirmar por transacción.
+      if (txId) {
+        setConfirming(true)
+        setError('')
+        try {
+          let lastEstado = ''
+          for (let attempt = 0; attempt < 4; attempt += 1) {
+            const result = await confirmarPagoReferencia({
+              codigo: initial || undefined,
+              transactionId: txId,
+            })
+            setReferencia(result.referencia)
+            setCodigoInput(result.referencia.codigo)
+            setConstancia(result.constancia)
+            lastEstado = result.estado
+            if (result.estado === 'pagado') {
+              clearPending()
+              setStatusMessage('Pago confirmado. Guarda tu constancia.')
+              break
+            }
+            // Wompi puede demorar en pasar de PENDING → APPROVED
+            await new Promise((r) => window.setTimeout(r, 1500))
+          }
+          if (lastEstado && lastEstado !== 'pagado') {
+            setStatusMessage(
+              `Estado Wompi: ${lastEstado}. Si acabas de pagar, usa “Ya pagué — confirmar”.`,
+            )
+          }
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'No se pudo confirmar el pago')
+          if (initial) await loadReferencia(initial)
+        } finally {
+          setConfirming(false)
+        }
+        return
+      }
+
+      if (!initial) return
+      setCodigoInput(initial)
       await loadReferencia(initial)
-      if (txFromUrl || readPending()) {
-        await confirmReturn(initial, txFromUrl || undefined)
+      if (readPending()) {
+        await confirmReturn(initial)
       }
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps

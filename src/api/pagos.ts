@@ -148,6 +148,20 @@ export async function deleteAvReferenciaPago(token: string, id: string): Promise
   })
 }
 
+export async function syncAvReferenciaPago(
+  token: string,
+  id: string,
+): Promise<{ synced: boolean; reason?: string | null; referencia: AvReferenciaPago }> {
+  const data = await authFetch<{
+    synced: boolean
+    reason?: string | null
+    referencia: AvReferenciaPago
+  }>(`/api/audiovisual/ventas/referencias-pago/${encodeURIComponent(id)}/sync`, token, {
+    method: 'POST',
+  })
+  return data
+}
+
 export async function lookupPagosReferencia(codigo: string): Promise<PagosPublicReferencia> {
   const data = await publicFetch<{ referencia: PagosPublicReferencia }>(
     `/api/pagos/referencias/${encodeURIComponent(codigo.trim())}`,
